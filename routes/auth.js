@@ -1,6 +1,7 @@
 const express = require('express');
 const router = express.Router();
 const bcrypt = require('bcrypt');
+const jwt = require('jsonwebtoken');
 const User = require('../models/User');
 
 router.post('/register', async (req, res) => {
@@ -9,6 +10,23 @@ router.post('/register', async (req, res) => {
     const hashedPassword = await bcrypt.hash(password, 10);
     const user = await User.create({ email, password: hashedPassword });
     res.status(201).json({ message: 'Usuario criado com sucesso!' });
+    } catch (err) {
+        res.status(400).json({ message: err.message })
+    }
+});
+
+router.post('/login', async (req, res) => {
+    try{
+        const { email, password } = req.body;
+        const user = await User.findOne({ email });
+        if(!user){
+            return res.status(400).json({ message: "Email ou senha incorretos"})
+        }
+        const isPasswordValid = await bcrypt.compare(password, user.password);
+        if(!isPasswordValid){
+            return res.status(400).json({ message: "Email ou senha incorretos"})
+        } 
+        res.json({ message: 'Login bem-sucedido', token: jwt.sign({ id: user._id }, process.env.JWT_SECRET, { expiresIn: '1h' }) });
     } catch (err) {
         res.status(400).json({ message: err.message })
     }
