@@ -3,6 +3,7 @@ const router = express.Router();
 const bcrypt = require('bcrypt');
 const jwt = require('jsonwebtoken');
 const User = require('../models/User');
+const auth = require('../middleware/auth');
 
 router.post('/register', async (req, res) => {
     try {
@@ -31,5 +32,14 @@ router.post('/login', async (req, res) => {
         res.status(400).json({ message: err.message })
     }
 });
+
+router.get("/me", auth, async (req, res) =>{
+    try {
+        const user = await User.findById(req.user.id).select("-password")
+        res.json(user)
+    } catch (err) {
+        res.status(400).json({ message: err.message })
+    }
+})
 
 module.exports = router;
