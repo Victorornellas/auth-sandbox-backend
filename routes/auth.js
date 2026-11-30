@@ -12,7 +12,10 @@ router.post('/register', async (req, res) => {
     const user = await User.create({ email, password: hashedPassword });
     res.status(201).json({ message: 'Usuario criado com sucesso!' });
     } catch (err) {
-        res.status(400).json({ message: err.message })
+        if(err.code === 11000){
+            return res.status(400).json({ message: "Email já cadastrado" })
+        }
+        res.status(400).json({ message: "Erro ao cadastrar usuário" })
     }
 });
 
